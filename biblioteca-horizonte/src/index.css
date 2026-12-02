@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: #f4f2ed;
+  --color-foreground: #292824;
+  --color-card: #ffffff;
+  --color-primary: #b9943f;
+  --color-muted: #77746c;
+  --color-border: #d7d4cc;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply m-0 bg-background text-foreground font-sans;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+}
