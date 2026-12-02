@@ -1,19 +1,39 @@
-# React + Vite
+# Biblioteca Horizonte
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Catálogo digital de livros feito para o Trabalho 02 com React 18, Vite, Tailwind CSS v4 e componentes shadcn/ui locais (`Button`, `Input` e `Card`). Os dados e empréstimos existem apenas enquanto a página está aberta.
 
-Currently, two official plugins are available:
+## Como executar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+Para gerar a versão de produção, execute `npm run build`.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Decisões técnicas
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+- O catálogo fica em `src/data/books.js`, separado dos componentes. A lista tem dez livros, cinco gêneros e disponibilidade inicial.
+- O filtro fica no `App` e é enviado por props para `FilterBar` e `BookGrid` (lifting state up). A lista visível é calculada com `filter`.
+- `loans` é o único estado de empréstimos. O contador do cabeçalho vem de `loans.length`; empréstimos e devoluções criam arrays novos.
+- O formulário mantém o campo no estado, impede o envio padrão e verifica `@` e um ponto depois dele.
+- O botão de tema coloca/remove `dark` no elemento que envolve a aplicação. As classes Tailwind `dark:` mudam o fundo e os componentes.
+- `checkAvailability` retorna uma Promise resolvida por `setTimeout`, para mostrar carregamento antes do resultado.
+- As ações publicam eventos em `src/lib/eventBus.js`. `ActivityPanel` assina no `useEffect`, cancela a assinatura no cleanup e mantém somente cinco registros.
 
-## Expanding the ESLint configuration
+## Event loop (RF7)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Para `console.log('sincrono')`, um `Promise.then` que imprime `microtask` e um `setTimeout` que imprime `macrotask`, a ordem é: `sincrono`, `microtask`, `macrotask`. O código síncrono é executado primeiro na call stack. Quando ela esvazia, o JavaScript processa a fila de microtasks, incluindo `Promise.then`. Depois processa a fila de macrotasks, que inclui `setTimeout`. O tempo `0` do timer apenas agenda o callback; não o executa imediatamente.
+
+## Observer
+
+```mermaid
+flowchart LR
+  A[Header, catálogo e formulário] -->|emit activity| B[eventBus]
+  B -->|notifica assinantes| C[ActivityPanel]
+  C -->|cleanup unsubscribe| B
+```
+
+## Capturas de tela
+
+As capturas de desktop, celular e tema escuro estão salvas em `docs/`: `biblioteca-desktop.png`, `biblioteca-celular.png` e `biblioteca-dark.png`.
